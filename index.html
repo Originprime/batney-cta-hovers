@@ -108,7 +108,7 @@ h1{font-weight:400;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spac
 </head>
 <body>
 <div class="wrap">
-  <h1>Seven bat hovers for “Discuss your project”</h1>
+  <h1>Six bat hovers for “Discuss your project”</h1>
   <p class="lead">Every card is the lime hero with the real button: Inter 15 Medium, a 56px pill and the Jaws arrow. Hover a button to play the animation. On a phone, tap it to switch the hover on and off.</p>
   <div class="grid" id="grid"></div>
 </div>
@@ -141,15 +141,12 @@ const demos=[
  {cls:'d5',name:'Colony',btn:'<span class="roll"><span>Discuss your project</span><span>Let’s fly together</span></span>'+J,swarm:true,
   p:'A small flock of bats bursts out from behind the button and scatters upwards. The label rolls over to a second line.',
   t:'7 bats, 0.9–1.4 s each · label roll 350 ms'},
- {cls:'d1 d6',name:'Take-off + decode',btn:L+J+'<span class="fly"><span class="swing">'+BAT+'</span></span>',scr:true,
-  p:'Take-off with one addition: while the bat leaves, the label decodes letter by letter, borrowed from Echolocation.',
-  t:'Wipe 350 ms · text scramble 400 ms · flight 1 s · swing 1.6 s, repeats while hovered'},
  {cls:'d1 d7',name:'Take-off + steady decode',btn:L+J+'<span class="fly"><span class="swing">'+BAT+'</span></span>',scr2:true,
-  p:'Same as 6, but every letter keeps its own fixed slot while it changes, so the button and the label never change width or jitter.',
+  p:'Take-off with a label that decodes letter by letter. Every letter keeps its own fixed slot while it changes, so the button and the label never change width or jitter.',
   t:'Wipe 350 ms · steady text scramble 450 ms · flight 1 s · swing 1.6 s'}
 ];
 const g=document.getElementById('grid');
-g.innerHTML=demos.map((d,i)=>`<section class="card ${i===6?'wide':''} ${d.cls}"><div class="stage"><a class="btn" href="#" data-i="${i}">${d.btn}</a></div><div class="meta"><b><span class="n">${i+1}</span>${d.name}</b><p>${d.p}</p><small>${d.t}</small></div></section>`).join('');
+g.innerHTML=demos.map((d,i)=>`<section class="card  ${d.cls}"><div class="stage"><a class="btn" href="#" data-i="${i}">${d.btn}</a></div><div class="meta"><b><span class="n">${i+1}</span>${d.name}</b><p>${d.p}</p><small>${d.t}</small></div></section>`).join('');
 
 const scramble=(el)=>{const txt='Discuss your project',set='batneyBATNEY/\\<>_';let f=0;clearInterval(el._t);el._t=setInterval(()=>{f++;el.textContent=txt.split('').map((c,i)=>c===' '?' ':(i<f*1.4?c:set[Math.random()*set.length|0])).join('');if(f*1.4>txt.length){clearInterval(el._t);el.textContent=txt}},28)};
 const scrambleSteady=(el)=>{if(!el._slots){const txt=el.textContent;el.textContent='';el._slots=[...txt].map(c=>{const sp=document.createElement('span');sp.textContent=c;sp.style.display='inline-block';sp.style.textAlign='center';sp.style.whiteSpace='pre';el.appendChild(sp);return sp});el._slots.forEach(sp=>{sp.style.width=sp.getBoundingClientRect().width+'px';sp.dataset.c=sp.textContent})}
