@@ -108,7 +108,7 @@ h1{font-weight:400;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spac
 </head>
 <body>
 <div class="wrap">
-  <h1>Six bat hovers for “Discuss your project”</h1>
+  <h1>Seven bat hovers for “Discuss your project”</h1>
   <p class="lead">Every card is the lime hero with the real button: Inter 15 Medium, a 56px pill and the Jaws arrow. Hover a button to play the animation. On a phone, tap it to switch the hover on and off.</p>
   <div class="grid" id="grid"></div>
 </div>
@@ -143,17 +143,22 @@ const demos=[
   t:'7 bats, 0.9–1.4 s each · label roll 350 ms'},
  {cls:'d1 d6',name:'Take-off + decode',btn:L+J+'<span class="fly"><span class="swing">'+BAT+'</span></span>',scr:true,
   p:'Take-off with one addition: while the bat leaves, the label decodes letter by letter, borrowed from Echolocation.',
-  t:'Wipe 350 ms · text scramble 400 ms · flight 1 s · swing 1.6 s, repeats while hovered'}
+  t:'Wipe 350 ms · text scramble 400 ms · flight 1 s · swing 1.6 s, repeats while hovered'},
+ {cls:'d1 d7',name:'Take-off + steady decode',btn:L+J+'<span class="fly"><span class="swing">'+BAT+'</span></span>',scr2:true,
+  p:'Same as 6, but every letter keeps its own fixed slot while it changes, so the button and the label never change width or jitter.',
+  t:'Wipe 350 ms · steady text scramble 450 ms · flight 1 s · swing 1.6 s'}
 ];
 const g=document.getElementById('grid');
-g.innerHTML=demos.map((d,i)=>`<section class="card ${d.cls}"><div class="stage"><a class="btn" href="#" data-i="${i}">${d.btn}</a></div><div class="meta"><b><span class="n">${i+1}</span>${d.name}</b><p>${d.p}</p><small>${d.t}</small></div></section>`).join('');
+g.innerHTML=demos.map((d,i)=>`<section class="card ${i===6?'wide':''} ${d.cls}"><div class="stage"><a class="btn" href="#" data-i="${i}">${d.btn}</a></div><div class="meta"><b><span class="n">${i+1}</span>${d.name}</b><p>${d.p}</p><small>${d.t}</small></div></section>`).join('');
 
 const scramble=(el)=>{const txt='Discuss your project',set='batneyBATNEY/\\<>_';let f=0;clearInterval(el._t);el._t=setInterval(()=>{f++;el.textContent=txt.split('').map((c,i)=>c===' '?' ':(i<f*1.4?c:set[Math.random()*set.length|0])).join('');if(f*1.4>txt.length){clearInterval(el._t);el.textContent=txt}},28)};
+const scrambleSteady=(el)=>{if(!el._slots){const txt=el.textContent;el.textContent='';el._slots=[...txt].map(c=>{const sp=document.createElement('span');sp.textContent=c;sp.style.display='inline-block';sp.style.textAlign='center';sp.style.whiteSpace='pre';el.appendChild(sp);return sp});el._slots.forEach(sp=>{sp.style.width=sp.getBoundingClientRect().width+'px';sp.dataset.c=sp.textContent})}
+ const set='abcdenorsuvxz',sl=el._slots;let f=0;clearInterval(el._t);el._t=setInterval(()=>{f++;sl.forEach((sp,i)=>{const c=sp.dataset.c;sp.textContent=c===' '?' ':(i<f*1.2?c:set[Math.random()*set.length|0])});if(f*1.2>sl.length){clearInterval(el._t);sl.forEach(sp=>sp.textContent=sp.dataset.c)}},30)};
 const swarm=(btn)=>{const stage=btn.parentElement;const r=btn.getBoundingClientRect(),s=stage.getBoundingClientRect();for(let k=0;k<7;k++){const m=document.createElement('span');m.className='mini';m.innerHTML=BAT;const x0=r.left-s.left+r.width/2-12+(Math.random()*80-40),y0=r.top-s.top+20;const dx=(Math.random()*2-1)*260,dy=-120-Math.random()*140,sc=.7+Math.random()*1.1,rot=(Math.random()*2-1)*30,d=900+Math.random()*500;stage.appendChild(m);m.animate([{transform:`translate(${x0}px,${y0}px) scale(.2)`,opacity:0},{transform:`translate(${x0+dx*.3}px,${y0+dy*.4}px) scale(${sc}) rotate(${rot}deg)`,opacity:1,offset:.25},{transform:`translate(${x0+dx}px,${y0+dy}px) scale(${sc*.8}) rotate(${-rot}deg)`,opacity:0}],{duration:d,easing:'cubic-bezier(.2,.7,.3,1)',delay:k*40}).onfinish=()=>m.remove()}};
 const blips=(btn)=>{if(btn._b)return;btn._b=1;const st=btn.parentElement;[[-150,-70],[140,60],[-110,80],[170,-80]].forEach((p,k)=>{const b=document.createElement('span');b.className='blip'+(k%2?' b2':'');b.innerHTML=BAT;b.style.left=`calc(50% + ${p[0]}px)`;b.style.top=`calc(50% + ${p[1]}px)`;st.appendChild(b);b.dataset.for='1'})};
 
 g.querySelectorAll('.btn').forEach(btn=>{const d=demos[btn.dataset.i];
- const on=()=>{btn.classList.add('on');const st=btn.parentElement;if(d.sonar){blips(btn);st.classList.add('on');scramble(btn.querySelector('.lbl'))}if(d.scr)scramble(btn.querySelector('.lbl'));if(d.swarm)swarm(btn)};
+ const on=()=>{btn.classList.add('on');const st=btn.parentElement;if(d.sonar){blips(btn);st.classList.add('on');scramble(btn.querySelector('.lbl'))}if(d.scr)scramble(btn.querySelector('.lbl'));if(d.scr2)scrambleSteady(btn.querySelector('.lbl'));if(d.swarm)swarm(btn)};
  const off=()=>{btn.classList.remove('on');btn.parentElement.classList.remove('on')};
  btn.addEventListener('mouseenter',on);btn.addEventListener('mouseleave',off);
  btn.addEventListener('focus',on);btn.addEventListener('blur',off);
